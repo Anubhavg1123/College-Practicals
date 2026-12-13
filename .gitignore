@@ -1,0 +1,13 @@
+# OS junk
+.DS_Store
+Thumbs.db
+
+# IDE folders
+.vs/
+.vscode/
+
+# Build & dependency caches
+**/bin/
+**/obj/
+**/node_modules/
+**/packages/
