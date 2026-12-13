@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Calendar & Leave Management - Interactive Preview</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; }
+        .page-container { width: 850px; margin: 20px auto; background: #ffffff; padding: 25px; border: 1px solid #ccc; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        h2 { color: #004c99; margin-top: 0; }
+        .header { display: flex; justify-content: space-between; border-bottom: 2px solid #0066cc; padding-bottom: 10px; margin-bottom: 15px; }
+        .nav { margin: 15px 0; padding: 10px; background-color: #eef2f7; border-radius: 4px; }
+        .nav a { margin-right: 15px; font-weight: bold; text-decoration: none; color: #0066cc; cursor: pointer; }
+        .nav a:hover { text-decoration: underline; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"], input[type="password"], select, textarea { width: 95%; padding: 8px; border: 1px solid #ccc; border-radius: 3px; }
+        .btn { background-color: #0066cc; color: white; padding: 8px 16px; border: none; border-radius: 3px; cursor: pointer; font-size: 14px; }
+        .btn:hover { background-color: #004c99; }
+        .error { color: red; font-size: 13px; margin-top: 5px; }
+        .success { color: green; font-size: 14px; margin-top: 5px; }
+        .calendar-section { display: flex; gap: 30px; margin-top: 20px; }
+        .event-box { flex: 1; padding: 15px; background-color: #fbfbfb; border: 1px solid #e0e0e0; border-radius: 4px; }
+        .cal-table { border-collapse: collapse; width: 260px; background: white; border: 1px solid #999; }
+        .cal-table th { background-color: #336699; color: white; padding: 6px; font-size: 12px; }
+        .cal-table td { padding: 8px; text-align: center; border: 1px solid #eee; cursor: pointer; font-size: 13px; }
+        .cal-table td:hover { background-color: #e6f2ff; }
+        .cal-table td.selected { background-color: #0066cc; color: white; font-weight: bold; }
+        .grid-style { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .grid-style th { background-color: #0066cc; color: white; padding: 8px; text-align: left; }
+        .grid-style td { padding: 8px; border-bottom: 1px solid #ddd; }
+        .grid-style tr:nth-child(even) { background-color: #f9f9f9; }
+        .result-box { margin-top: 20px; padding: 15px; background-color: #e6ffec; border: 1px solid #70db70; border-radius: 4px; }
+        .tab-view { display: none; }
+        .tab-view.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. LOGIN VIEW -->
+    <div id="view-login" class="page-container tab-view active" style="width: 380px;">
+        <h2 style="text-align: center;">Student / Staff Login</h2>
+        <p style="text-align:center; color:#666; font-size:13px;">ASP.NET Web Forms Practical Demo</p>
+        
+        <div class="form-group">
+            <label>Username:</label>
+            <input type="text" id="txtUsername" placeholder="Enter username" />
+            <div id="errUser" class="error"></div>
+        </div>
+
+        <div class="form-group">
+            <label>Password:</label>
+            <input type="password" id="txtPassword" placeholder="Enter password" />
+            <div id="errPass" class="error"></div>
+        </div>
+
+        <div class="form-group">
+            <label style="font-weight: normal; cursor: pointer;">
+                <input type="checkbox" id="chkRemember" /> Remember Me (Uses Cookie)
+            </label>
+        </div>
+
+        <div class="form-group">
+            <button type="button" class="btn" style="width: 100%;" onclick="handleLogin()">Login</button>
+        </div>
+
+        <div id="lblLoginMsg" class="error"></div>
+        <br />
+        <small style="color: #666;">(Demo Credentials: <b>admin</b> / <b>1234</b>)</small>
+    </div>
+
+    <!-- 2. ACADEMIC CALENDAR VIEW (Default.aspx) -->
+    <div id="view-calendar" class="page-container tab-view">
+        <div class="header">
+            <h2>Academic Calendar & Leave Management</h2>
+            <p>Logged in as: <b><span id="lblUser1" style="color: #0066cc;">admin</span></b></p>
+        </div>
+
+        <div class="nav">
+            <a onclick="showView('calendar')">Academic Calendar</a> | 
+            <a onclick="showView('leave')">Apply Leave</a> | 
+            <a onclick="handleLogout()" style="color: red;">Logout</a>
+        </div>
+
+        <h3>Academic Calendar (Rich Control Demo)</h3>
+        <p>Select any date from the Calendar control below to schedule an academic event.</p>
+
+        <div class="calendar-section">
+            <div>
+                <table class="cal-table">
+                    <tr><th colspan="7">September 2026</th></tr>
+                    <tr style="background:#ddd; font-size:11px;">
+                        <th>Su</th><th>Mo</th><th>Tu</th><th>We</th><th>Th</th><th>Fr</th><th>Sa</th>
+                    </tr>
+                    <tbody id="calGrid">
+                        <!-- Rendered by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="event-box">
+                <h4>Add / View Academic Event</h4>
+                <p>Selected Date: <b><span id="lblSelectedDate" style="color: #0066cc;">None</span></b></p>
+                <label>Event Name:</label>
+                <input type="text" id="txtEventName" placeholder="e.g. Unit Test 2" />
+                <br /><br />
+                <button type="button" class="btn" onclick="handleAddEvent()">Add Event</button>
+                <div id="lblEventMsg" style="margin-top:10px;"></div>
+            </div>
+        </div>
+
+        <hr style="margin-top: 25px;" />
+
+        <h3>Scheduled Academic Events (Stored in Session)</h3>
+        <table class="grid-style">
+            <thead>
+                <tr>
+                    <th style="width: 140px;">Date</th>
+                    <th>Event Name</th>
+                </tr>
+            </thead>
+            <tbody id="eventsList">
+                <!-- Stored events will render here -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 3. LEAVE MANAGEMENT VIEW (Leave.aspx) -->
+    <div id="view-leave" class="page-container tab-view">
+        <div class="header">
+            <h2>Leave Management System</h2>
+            <p>Logged in as: <b><span id="lblUser2" style="color: #0066cc;">admin</span></b></p>
+        </div>
+
+        <div class="nav">
+            <a onclick="showView('calendar')">Academic Calendar</a> | 
+            <a onclick="showView('leave')">Apply Leave</a> | 
+            <a onclick="handleLogout()" style="color: red;">Logout</a>
+        </div>
+
+        <h3>Student Leave Application</h3>
+
+        <div class="form-group">
+            <label>Student Name:</label>
+            <input type="text" id="txtStudentName" placeholder="Enter student full name" style="width: 300px;" />
+            <div id="errLeaveName" class="error"></div>
+        </div>
+
+        <div class="form-group">
+            <label>Leave Type:</label>
+            <select id="ddlLeaveType" style="width: 318px;">
+                <option value="Sick Leave">Sick Leave</option>
+                <option value="Casual Leave">Casual Leave</option>
+                <option value="Emergency Leave">Emergency Leave</option>
+            </select>
+        </div>
+
+        <div style="display: flex; gap: 30px; margin: 15px 0;">
+            <div style="border: 1px solid #ccc; padding: 10px; background: #fafafa; border-radius: 4px;">
+                <b>From Date (Calendar):</b><br />
+                <table class="cal-table" style="width: 220px; margin-top:5px;">
+                    <tr><th colspan="7">Sep 2026</th></tr>
+                    <tbody id="calFromGrid"></tbody>
+                </table>
+                <p style="font-size: 13px;">Selected: <b><span id="lblFromDate" style="color:#0066cc;">Not Selected</span></b></p>
+            </div>
+
+            <div style="border: 1px solid #ccc; padding: 10px; background: #fafafa; border-radius: 4px;">
+                <b>To Date (Calendar):</b><br />
+                <table class="cal-table" style="width: 220px; margin-top:5px;">
+                    <tr><th colspan="7">Sep 2026</th></tr>
+                    <tbody id="calToGrid"></tbody>
+                </table>
+                <p style="font-size: 13px;">Selected: <b><span id="lblToDate" style="color:#0066cc;">Not Selected</span></b></p>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Reason for Leave:</label>
+            <textarea id="txtReason" rows="3" style="width: 450px;" placeholder="State the reason..."></textarea>
+            <div id="errLeaveReason" class="error"></div>
+        </div>
+
+        <div class="form-group">
+            <button type="button" class="btn" onclick="handleApplyLeave()">Apply Leave</button>
+        </div>
+
+        <div id="lblLeaveMsg"></div>
+
+        <div id="pnlResult" class="result-box" style="display: none;">
+            <h4 style="margin-top: 0; color: #006600;">Leave Application Details (Saved in Session):</h4>
+            <p><b>Student Name:</b> <span id="dispName"></span></p>
+            <p><b>Leave Type:</b> <span id="dispType"></span></p>
+            <p><b>From Date:</b> <span id="dispFrom"></span></p>
+            <p><b>To Date:</b> <span id="dispTo"></span></p>
+            <p><b>Reason:</b> <span id="dispReason"></span></p>
+            <p><b>Application Status:</b> <span style="color: green; font-weight: bold;">Submitted (Pending Approval)</span></p>
+        </div>
+    </div>
+
+    <script>
+        // Simulated Session & Cookie storage
+        let mockSession = {
+            username: null,
+            events: [
+                { date: "15/07/2026", name: "College Reopening & Orientation" },
+                { date: "20/08/2026", name: "Internal Assessment Exam 1" },
+                { date: "02/10/2026", name: "Gandhi Jayanti (Holiday)" },
+                { date: "15/11/2026", name: "Semester End Theory Exam" },
+                { date: "30/11/2026", name: "Final Project Submission & Viva" }
+            ],
+            leave: null
+        };
+
+        let selectedCalDate = "";
+        let selectedFromDate = "";
+        let selectedToDate = "";
+
+        // Check for Cookie on load
+        window.onload = function() {
+            const savedUser = localStorage.getItem("userCookie");
+            if (savedUser) {
+                document.getElementById("txtUsername").value = savedUser;
+                document.getElementById("chkRemember").checked = true;
+            }
+            renderCalendar("calGrid", onSelectCalDate);
+            renderCalendar("calFromGrid", onSelectFromDate);
+            renderCalendar("calToGrid", onSelectToDate);
+        };
+
+        function renderCalendar(containerId, callback) {
+            const tbody = document.getElementById(containerId);
+            tbody.innerHTML = "";
+            let dateNum = 1;
+            for (let r = 0; r < 5; r++) {
+                const tr = document.createElement("tr");
+                for (let c = 0; c < 7; c++) {
+                    const td = document.createElement("td");
+                    if (r === 0 && c < 2) {
+                        td.innerHTML = "";
+                    } else if (dateNum <= 30) {
+                        const curDate = `${dateNum.toString().padStart(2, '0')}/09/2026`;
+                        td.innerText = dateNum;
+                        td.onclick = function() {
+                            tbody.querySelectorAll("td").forEach(el => el.classList.remove("selected"));
+                            td.classList.add("selected");
+                            callback(curDate);
+                        };
+                        dateNum++;
+                    }
+                    tr.appendChild(td);
+                }
+                tbody.appendChild(tr);
+            }
+        }
+
+        function onSelectCalDate(dateStr) {
+            selectedCalDate = dateStr;
+            document.getElementById("lblSelectedDate").innerText = dateStr;
+            document.getElementById("lblEventMsg").innerHTML = "";
+        }
+
+        function onSelectFromDate(dateStr) {
+            selectedFromDate = dateStr;
+            document.getElementById("lblFromDate").innerText = dateStr;
+        }
+
+        function onSelectToDate(dateStr) {
+            selectedToDate = dateStr;
+            document.getElementById("lblToDate").innerText = dateStr;
+        }
+
+        function handleLogin() {
+            const u = document.getElementById("txtUsername").value.trim();
+            const p = document.getElementById("txtPassword").value.trim();
+            const remember = document.getElementById("chkRemember").checked;
+            const msg = document.getElementById("lblLoginMsg");
+
+            if (u === "admin" && p === "1234") {
+                mockSession.username = u;
+                if (remember) {
+                    localStorage.setItem("userCookie", u);
+                } else {
+                    localStorage.removeItem("userCookie");
+                }
+                document.getElementById("lblUser1").innerText = u;
+                document.getElementById("lblUser2").innerText = u;
+                renderEvents();
+                showView('calendar');
+            } else {
+                msg.innerText = "Invalid username or password! (Use admin / 1234)";
+            }
+        }
+
+        function handleLogout() {
+            mockSession.username = null;
+            showView('login');
+        }
+
+        function showView(view) {
+            document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+            if (view === 'login') document.getElementById("view-login").classList.add("active");
+            if (view === 'calendar') document.getElementById("view-calendar").classList.add("active");
+            if (view === 'leave') document.getElementById("view-leave").classList.add("active");
+        }
+
+        function handleAddEvent() {
+            const evName = document.getElementById("txtEventName").value.trim();
+            const msg = document.getElementById("lblEventMsg");
+            if (!selectedCalDate) {
+                msg.innerHTML = "<span class='error'>Please select a date from the calendar.</span>";
+                return;
+            }
+            if (!evName) {
+                msg.innerHTML = "<span class='error'>Please enter an event name.</span>";
+                return;
+            }
+            mockSession.events.push({ date: selectedCalDate, name: evName });
+            renderEvents();
+            document.getElementById("txtEventName").value = "";
+            msg.innerHTML = "<span class='success'>Event scheduled successfully!</span>";
+        }
+
+        function renderEvents() {
+            const tbody = document.getElementById("eventsList");
+            tbody.innerHTML = "";
+            mockSession.events.forEach(ev => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `<td><b>${ev.date}</b></td><td>${ev.name}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function handleApplyLeave() {
+            const name = document.getElementById("txtStudentName").value.trim();
+            const type = document.getElementById("ddlLeaveType").value;
+            const reason = document.getElementById("txtReason").value.trim();
+            const msg = document.getElementById("lblLeaveMsg");
+
+            if (!name) {
+                msg.innerHTML = "<span class='error'>Please enter student name.</span>";
+                return;
+            }
+            if (!selectedFromDate || !selectedToDate) {
+                msg.innerHTML = "<span class='error'>Please select both From Date and To Date using the calendars.</span>";
+                return;
+            }
+            if (!reason) {
+                msg.innerHTML = "<span class='error'>Please enter a reason.</span>";
+                return;
+            }
+
+            mockSession.leave = { name, type, from: selectedFromDate, to: selectedToDate, reason };
+
+            document.getElementById("dispName").innerText = mockSession.leave.name;
+            document.getElementById("dispType").innerText = mockSession.leave.type;
+            document.getElementById("dispFrom").innerText = mockSession.leave.from;
+            document.getElementById("dispTo").innerText = mockSession.leave.to;
+            document.getElementById("dispReason").innerText = mockSession.leave.reason;
+
+            document.getElementById("pnlResult").style.display = "block";
+            msg.innerHTML = "<span class='success'>Leave applied successfully! (Stored in Session)</span>";
+        }
+    </script>
+</body>
+</html>
